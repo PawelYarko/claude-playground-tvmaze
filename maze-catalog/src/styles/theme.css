@@ -1,0 +1,20 @@
+/* Кольорові токени. Поки є лише темна тема; світла з'явиться разом із перемикачем. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-2: #0f0f0f;
+  --surface: #191919;
+  --border: #262626;
+  --text: #ffffff;
+  --text-muted: #a3a3a3;
+  --accent: #71b8f2;
+  --accent-2: #3d6a99;
+  --highlight: #ba236c;
+
+  --radius: 6px;
+  --container: 1440px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --header-height: 64px;
+}

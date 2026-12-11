@@ -1,0 +1,46 @@
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 520px;
+  padding: 32px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--text-muted);
+}
+
+.button {
+  margin-top: 8px;
+  padding: 10px 20px;
+  color: var(--bg);
+  font-weight: 600;
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.button:hover {
+  background: #8cc6f5;
+}
+
+.button:active {
+  color: var(--text);
+  background: var(--accent-2);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}

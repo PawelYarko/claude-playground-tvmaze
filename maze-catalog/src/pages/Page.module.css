@@ -1,0 +1,27 @@
+.page {
+  padding-block: clamp(32px, 6vw, 72px) 96px;
+}
+
+.intro {
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.title {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+}
+
+.subtitle {
+  margin-top: 10px;
+  color: var(--text-muted);
+}
+
+.back {
+  display: inline-block;
+  margin-top: 24px;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
