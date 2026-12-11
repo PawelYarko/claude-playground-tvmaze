@@ -1,4 +1,4 @@
-import type { Show } from './types'
+import type { Show, ShowDetails } from './types'
 
 export const API_BASE = 'https://api.tvmaze.com'
 
@@ -22,4 +22,9 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 /** Сторінка загального списку: до 250 серіалів, відсортованих за id. */
 export function getShowsPage(page: number, signal?: AbortSignal): Promise<Show[]> {
   return request<Show[]>(`/shows?page=${page}`, signal)
+}
+
+/** Серіал разом з акторами та епізодами одним запитом. */
+export function getShowDetails(id: number, signal?: AbortSignal): Promise<ShowDetails> {
+  return request<ShowDetails>(`/shows/${id}?embed[]=cast&embed[]=episodes`, signal)
 }

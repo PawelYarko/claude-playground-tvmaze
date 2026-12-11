@@ -1,3 +1,17 @@
+const plural = new Intl.PluralRules('uk')
+
+/** Українська множина: 1 епізод, 2 епізоди, 5 епізодів. */
+function pluralize(n: number, one: string, few: string, many: string) {
+  const form = plural.select(n)
+  return form === 'one' ? one : form === 'few' ? few : many
+}
+
+const dateFormat = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
 export const uk = {
   appName: 'Maze',
   homeLink: 'Maze — на головну',
@@ -13,11 +27,36 @@ export const uk = {
     noPoster: 'Немає постера',
   },
   show: {
-    soon: 'Скоро тут будуть деталі',
-    back: '← Назад до каталогу',
+    back: '← Назад',
+    loading: 'Завантаження серіалу…',
+    error:
+      "Не вдалося завантажити серіал. Можливо, його не існує або немає з'єднання з інтернетом.",
+    ratingLabel: (rating: number) => `Рейтинг ${rating} з 10`,
+    status: {
+      Running: 'В ефірі',
+      Ended: 'Завершено',
+      'To Be Determined': 'Майбутнє невідоме',
+      'In Development': 'У розробці',
+    } as Record<string, string>,
+    officialSite: 'Офіційний сайт',
+    noDescription: 'Опису поки немає.',
+    cast: 'Актори',
+    castAs: (character: string) => `у ролі: ${character}`,
+    showAllCast: (n: number) => `Показати всіх (${n})`,
+    noCast: 'Інформації про акторів немає.',
+    episodes: 'Епізоди',
+    season: (n: number) => `Сезон ${n}`,
+    episodeCount: (n: number) => `${n} ${pluralize(n, 'епізод', 'епізоди', 'епізодів')}`,
+    special: 'Спецвипуск',
+    minutes: (n: number) => `${n} хв`,
+    noEpisodes: 'Епізодів поки немає.',
+    recommendations: 'Рекомендації',
+    recommendationsLoading: 'Завантаження рекомендацій…',
+    recommendationsError: 'Не вдалося завантажити рекомендації.',
   },
+  formatDate: (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00`)),
   notFound: {
     title: 'Сторінку не знайдено',
     toHome: 'На головну',
   },
-} as const
+}
