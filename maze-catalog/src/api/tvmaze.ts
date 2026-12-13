@@ -1,5 +1,10 @@
 import type { z } from 'zod'
-import { EpisodeListSchema, ShowDetailsSchema, ShowListSchema } from './schemas'
+import {
+  EpisodeListSchema,
+  SearchResultListSchema,
+  ShowDetailsSchema,
+  ShowListSchema,
+} from './schemas'
 import type { Episode, Show, ShowDetails } from './types'
 
 export const API_BASE = 'https://api.tvmaze.com'
@@ -39,4 +44,14 @@ export function getShowDetails(id: number, signal?: AbortSignal): Promise<ShowDe
 /** Епізоди одного сезону (за id сезону з TVMaze, не за його номером). */
 export function getSeasonEpisodes(seasonId: number, signal?: AbortSignal): Promise<Episode[]> {
   return request(`/seasons/${seasonId}/episodes`, EpisodeListSchema, signal)
+}
+
+/** Пошук серіалів за назвою. TVMaze повертає до 10 найкращих збігів. */
+export async function searchShows(query: string, signal?: AbortSignal): Promise<Show[]> {
+  const results = await request(
+    `/search/shows?q=${encodeURIComponent(query)}`,
+    SearchResultListSchema,
+    signal,
+  )
+  return results.map((result) => result.show)
 }

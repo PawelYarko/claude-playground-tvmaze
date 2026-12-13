@@ -82,5 +82,11 @@ export const ShowDetailsSchema = ShowSchema.extend({
     .catch({ cast: [], seasons: [] }),
 })
 
+export const SearchResultSchema = z.object({
+  show: ShowSchema,
+})
+
 export const ShowListSchema = listOf(ShowSchema)
 export const EpisodeListSchema = listOf(EpisodeSchema)
+/** Відповідь `/search/shows`: `{ score, show }[]`. `score` не потрібен, тож його відкидаємо. */
+export const SearchResultListSchema = listOf(SearchResultSchema)

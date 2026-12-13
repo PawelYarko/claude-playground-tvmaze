@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { makeCast, makeShow, makeShowDetails } from '../test/fixtures'
-import { EpisodeListSchema, ShowDetailsSchema, ShowListSchema, ShowSchema } from './schemas'
+import {
+  EpisodeListSchema,
+  SearchResultListSchema,
+  ShowDetailsSchema,
+  ShowListSchema,
+  ShowSchema,
+} from './schemas'
 
 describe('ShowSchema', () => {
   it('keeps a valid show and strips unknown fields', () => {
@@ -91,5 +97,17 @@ describe('EpisodeListSchema', () => {
       { ...base, id: 3, airdate: '2008-01-20' },
     ])
     expect(parsed.map((e) => e.airdate)).toEqual([null, null, '2008-01-20'])
+  })
+})
+
+describe('SearchResultListSchema', () => {
+  it('keeps the show of each result and drops invalid results', () => {
+    const parsed = SearchResultListSchema.parse([
+      { score: 0.9, show: makeShow({ id: 1 }) },
+      { score: 0.8, show: { name: 'No id' } },
+      { score: 0.7 },
+      { score: 0.6, show: makeShow({ id: 2 }) },
+    ])
+    expect(parsed.map((result) => result.show)).toEqual([makeShow({ id: 1 }), makeShow({ id: 2 })])
   })
 })
