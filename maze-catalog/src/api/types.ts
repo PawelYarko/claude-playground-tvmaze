@@ -1,44 +1,17 @@
-export interface Image {
-  medium: string
-  original: string
-}
+import type { z } from 'zod'
+import type {
+  CastMemberSchema,
+  EpisodeSchema,
+  ImageSchema,
+  SeasonSchema,
+  ShowDetailsSchema,
+  ShowSchema,
+} from './schemas'
 
-/** Поля серіалу з TVMaze, які зараз потрібні застосунку. Решта полів додаватиметься за потреби. */
-export interface Show {
-  id: number
-  name: string
-  genres: string[]
-  premiered: string | null
-  rating: { average: number | null }
-  image: Image | null
-}
-
-export type ShowStatus = 'Running' | 'Ended' | 'To Be Determined' | 'In Development' | (string & {})
-
-export interface CastMember {
-  person: { id: number; name: string; image: Image | null }
-  character: { id: number; name: string }
-}
-
-export interface Episode {
-  id: number
-  name: string
-  season: number
-  /** `null` у спецвипусків. */
-  number: number | null
-  /** `YYYY-MM-DD` або порожній рядок, якщо дата невідома. */
-  airdate: string
-  runtime: number | null
-}
-
-export interface ShowDetails extends Show {
-  status: ShowStatus
-  ended: string | null
-  officialSite: string | null
-  /** HTML від TVMaze. */
-  summary: string | null
-  _embedded: {
-    cast: CastMember[]
-    episodes: Episode[]
-  }
-}
+/** Типи виводяться зі схем zod у `schemas.ts`, тож типи й перевірки не можуть розійтися. */
+export type Image = z.output<typeof ImageSchema>
+export type Show = z.output<typeof ShowSchema>
+export type CastMember = z.output<typeof CastMemberSchema>
+export type Season = z.output<typeof SeasonSchema>
+export type Episode = z.output<typeof EpisodeSchema>
+export type ShowDetails = z.output<typeof ShowDetailsSchema>

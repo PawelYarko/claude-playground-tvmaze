@@ -1,29 +1,19 @@
-import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { ErrorBoundary, PageErrorFallback } from './components/ErrorBoundary/ErrorBoundary'
 import { Header } from './components/Header/Header'
-import { CatalogPage } from './pages/CatalogPage'
-import { NotFoundPage } from './pages/NotFoundPage'
-import { ShowPage } from './pages/ShowPage'
 
-/** Нова сторінка відкривається згори, а не з місця прокрутки попередньої. */
-function ScrollToTop() {
+/** Спільний каркас: шапка завжди лишається, сторінка під нею має власний error boundary. */
+export function Layout() {
   const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
-}
-
-export default function App() {
   return (
     <>
-      <ScrollToTop />
+      {/* Нова сторінка відкривається згори; «Назад»/«Вперед» повертають збережену позицію. */}
+      <ScrollRestoration />
       <Header />
-      <Routes>
-        <Route path="/" element={<CatalogPage />} />
-        <Route path="/show/:id" element={<ShowPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      {/* key: перехід на іншу сторінку скидає стан помилки. */}
+      <ErrorBoundary key={pathname} fallback={(reset) => <PageErrorFallback onRetry={reset} />}>
+        <Outlet />
+      </ErrorBoundary>
     </>
   )
 }

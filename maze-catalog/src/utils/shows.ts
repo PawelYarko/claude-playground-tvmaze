@@ -1,4 +1,4 @@
-import type { Episode, Show } from '../api/types'
+import type { Show } from '../api/types'
 
 const byRatingDesc = (a: Show, b: Show) => (b.rating.average ?? 0) - (a.rating.average ?? 0)
 
@@ -46,7 +46,10 @@ export function formatGenres(genres: string[], max = 2): string {
   return genres.slice(0, max).join(' · ')
 }
 
-/** «2008–2013», «2019–нині» для серіалів в ефірі, «2008» без дати завершення, `null` без прем'єри. */
+/**
+ * «2008–2013»; «2019–нині» для серіалів в ефірі; «2015–» для незавершених без дати завершення
+ * (To Be Determined, In Development); «2008» для завершених без дати завершення; `null` без прем'єри.
+ */
 export function formatYears(show: {
   premiered: string | null
   ended: string | null
@@ -56,24 +59,7 @@ export function formatYears(show: {
   if (!start) return null
   if (show.status === 'Running') return `${start}–нині`
   const end = getYear(show.ended)
-  if (!end || end === start) return start
+  if (!end) return show.status === 'Ended' ? start : `${start}–`
+  if (end === start) return start
   return `${start}–${end}`
-}
-
-export interface SeasonGroup {
-  season: number
-  episodes: Episode[]
-}
-
-/** Епізоди, згруповані за сезонами, у порядку зростання сезону. */
-export function groupEpisodesBySeason(episodes: Episode[]): SeasonGroup[] {
-  const map = new Map<number, Episode[]>()
-  for (const episode of episodes) {
-    const list = map.get(episode.season)
-    if (list) list.push(episode)
-    else map.set(episode.season, [episode])
-  }
-  return [...map.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([season, list]) => ({ season, episodes: list }))
 }

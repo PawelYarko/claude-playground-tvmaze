@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { getShowDetails } from '../api/tvmaze'
+import { getSeasonEpisodes, getShowDetails } from '../api/tvmaze'
 import type { Show } from '../api/types'
 import { pickSimilar } from '../utils/shows'
 import { useFirstShowsPage } from './useTopShows'
@@ -11,6 +11,14 @@ export function useShowDetails(id: number) {
   return useQuery({
     queryKey: ['show', id],
     queryFn: ({ signal }) => getShowDetails(id, signal),
+  })
+}
+
+/** Епізоди одного сезону. Запит іде лише тоді, коли сезон розгорнуто (компонент змонтовано). */
+export function useSeasonEpisodes(seasonId: number) {
+  return useQuery({
+    queryKey: ['season', seasonId, 'episodes'],
+    queryFn: ({ signal }) => getSeasonEpisodes(seasonId, signal),
   })
 }
 

@@ -1,6 +1,6 @@
 import type { ShowDetails } from '../../api/types'
 import { uk } from '../../i18n/uk'
-import { sanitizeSummary } from '../../utils/html'
+import { safeHttpUrl, sanitizeSummary } from '../../utils/html'
 import { formatYears } from '../../utils/shows'
 import { BackButton } from '../BackButton/BackButton'
 import styles from './ShowHero.module.css'
@@ -12,6 +12,7 @@ export function ShowHero({ show }: { show: ShowDetails }) {
   const status = uk.show.status[show.status] ?? show.status
   const rating = show.rating.average
   const summary = sanitizeSummary(show.summary)
+  const officialSite = safeHttpUrl(show.officialSite)
 
   return (
     <section className={styles.hero}>
@@ -73,10 +74,10 @@ export function ShowHero({ show }: { show: ShowDetails }) {
               <p className={styles.summary}>{uk.show.noDescription}</p>
             )}
 
-            {show.officialSite && (
+            {officialSite && (
               <a
                 className={styles.site}
-                href={show.officialSite}
+                href={officialSite}
                 target="_blank"
                 rel="noopener noreferrer"
               >

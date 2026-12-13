@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeSummary } from './html'
+import { safeHttpUrl, sanitizeSummary } from './html'
+
+describe('safeHttpUrl', () => {
+  it('keeps http and https URLs', () => {
+    expect(safeHttpUrl('http://www.amc.com/shows/breaking-bad')).toBe(
+      'http://www.amc.com/shows/breaking-bad',
+    )
+    expect(safeHttpUrl('https://example.com')).toBe('https://example.com')
+  })
+
+  it('rejects other schemes, invalid URLs and empty values', () => {
+    expect(safeHttpUrl('javascript:alert(1)')).toBeNull()
+    expect(safeHttpUrl('data:text/html,<b>x</b>')).toBeNull()
+    expect(safeHttpUrl('www.example.com')).toBeNull()
+    expect(safeHttpUrl(null)).toBeNull()
+  })
+})
 
 describe('sanitizeSummary', () => {
   it('keeps allowed formatting tags', () => {

@@ -101,3 +101,12 @@
     white-space: normal;
   }
 }
+
+.error {
+  padding: 0 20px 20px;
+}
+
+.emptySeason {
+  padding: 0 20px 16px;
+  color: var(--text-muted);
+}

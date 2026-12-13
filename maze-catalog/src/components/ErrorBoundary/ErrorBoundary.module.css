@@ -1,0 +1,13 @@
+.page {
+  padding-block: clamp(32px, 6vw, 72px) 96px;
+}
+
+.home {
+  display: inline-block;
+  margin-top: 24px;
+  text-decoration: none;
+}
+
+.home:hover {
+  text-decoration: underline;
+}

@@ -1,4 +1,4 @@
-import type { CastMember, Episode, Show, ShowDetails } from '../api/types'
+import type { CastMember, Episode, Season, Show, ShowDetails } from '../api/types'
 
 export function makeShow(overrides: Partial<Show> = {}): Show {
   const id = overrides.id ?? 1
@@ -39,6 +39,27 @@ export function makeEpisode(overrides: Partial<Episode> = {}): Episode {
   }
 }
 
+/** Сезони Breaking Bad у фікстурі: у другого сезону TVMaze не вказав кількість епізодів. */
+export const SEASONS: Season[] = [
+  { id: 753, number: 1, episodeOrder: 2 },
+  { id: 754, number: 2, episodeOrder: null },
+]
+
+/** Епізоди за id сезону — так їх віддає `/seasons/:id/episodes`. */
+export const SEASON_EPISODES: Record<number, Episode[]> = {
+  753: [
+    makeEpisode({ id: 1, season: 1, number: 1, name: 'Pilot' }),
+    makeEpisode({
+      id: 2,
+      season: 1,
+      number: 2,
+      name: "Cat's in the Bag...",
+      airdate: '2008-01-27',
+    }),
+  ],
+  754: [makeEpisode({ id: 3, season: 2, number: 1, name: 'Seven Thirty-Seven' })],
+}
+
 export function makeShowDetails(overrides: Partial<ShowDetails> = {}): ShowDetails {
   return {
     ...makeShow({ id: 169, name: 'Breaking Bad' }),
@@ -49,17 +70,7 @@ export function makeShowDetails(overrides: Partial<ShowDetails> = {}): ShowDetai
     summary: '<p><b>Breaking Bad</b> follows Walter White.</p>',
     _embedded: {
       cast: makeCast(14),
-      episodes: [
-        makeEpisode({ id: 1, season: 1, number: 1, name: 'Pilot' }),
-        makeEpisode({
-          id: 2,
-          season: 1,
-          number: 2,
-          name: "Cat's in the Bag...",
-          airdate: '2008-01-27',
-        }),
-        makeEpisode({ id: 3, season: 2, number: 1, name: 'Seven Thirty-Seven' }),
-      ],
+      seasons: SEASONS,
     },
     ...overrides,
   }

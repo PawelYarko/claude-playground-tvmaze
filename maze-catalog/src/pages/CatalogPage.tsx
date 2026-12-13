@@ -6,7 +6,7 @@ import { uk } from '../i18n/uk'
 import styles from './Page.module.css'
 
 export function CatalogPage() {
-  const { data: shows, isPending, isError, isFetching, refetch } = useTopShows()
+  const { data: shows, isPending, isFetching, refetch } = useTopShows()
 
   return (
     <main className={`container ${styles.page}`}>
@@ -30,7 +30,8 @@ export function CatalogPage() {
         </>
       )}
 
-      {isError && (
+      {/* Помилку показуємо лише без даних: картки з кешу лишаються, навіть якщо оновлення не вдалося. */}
+      {!shows && !isPending && (
         <ErrorState
           title={uk.catalog.errorTitle}
           hint={uk.catalog.errorHint}

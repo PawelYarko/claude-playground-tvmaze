@@ -1,5 +1,16 @@
 const ALLOWED_TAGS = new Set(['P', 'B', 'I', 'EM', 'STRONG', 'BR'])
 
+/** Адреса, якщо це коректний http(s)-URL; інакше `null` (data:, javascript:, сміття). */
+export function safeHttpUrl(url: string | null): string | null {
+  if (!url) return null
+  try {
+    const { protocol } = new URL(url)
+    return protocol === 'http:' || protocol === 'https:' ? url : null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Очищає HTML-опис від TVMaze: лишає тільки p, b, i, em, strong, br без атрибутів.
  * Інші теги розгортаються (текст лишається), script і style видаляються повністю.

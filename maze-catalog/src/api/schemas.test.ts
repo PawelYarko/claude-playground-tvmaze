@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+import { makeCast, makeShow, makeShowDetails } from '../test/fixtures'
+import { EpisodeListSchema, ShowDetailsSchema, ShowListSchema, ShowSchema } from './schemas'
+
+describe('ShowSchema', () => {
+  it('keeps a valid show and strips unknown fields', () => {
+    const parsed = ShowSchema.parse({ ...makeShow({ id: 1 }), url: 'https://tvmaze.com/x' })
+    expect(parsed).toEqual(makeShow({ id: 1 }))
+  })
+
+  it('turns invalid optional fields into null or an empty list', () => {
+    const parsed = ShowSchema.parse({
+      id: 1,
+      name: 'Show',
+      genres: 'Drama',
+      premiered: '2008-13-45',
+      rating: { average: 'nine' },
+      image: { medium: 42 },
+    })
+    expect(parsed).toEqual({
+      id: 1,
+      name: 'Show',
+      genres: [],
+      premiered: null,
+      rating: { average: null },
+      image: null,
+    })
+  })
+
+  it('fills missing optional fields', () => {
+    expect(ShowSchema.parse({ id: 1, name: 'Show' })).toMatchObject({
+      genres: [],
+      premiered: null,
+      rating: { average: null },
+      image: null,
+    })
+  })
+
+  it('rejects a show without a valid id or name', () => {
+    expect(ShowSchema.safeParse({ name: 'Show' }).success).toBe(false)
+    expect(ShowSchema.safeParse({ id: 1 }).success).toBe(false)
+  })
+})
+
+describe('ShowListSchema', () => {
+  it('drops invalid shows and keeps the rest', () => {
+    const parsed = ShowListSchema.parse([
+      makeShow({ id: 1 }),
+      { name: 'no id' },
+      makeShow({ id: 2 }),
+    ])
+    expect(parsed.map((s) => s.id)).toEqual([1, 2])
+  })
+
+  it('rejects a response that is not a list', () => {
+    expect(ShowListSchema.safeParse({ message: 'oops' }).success).toBe(false)
+  })
+})
+
+describe('ShowDetailsSchema', () => {
+  it('soft-fails optional details and drops invalid cast and seasons', () => {
+    const parsed = ShowDetailsSchema.parse({
+      ...makeShowDetails(),
+      status: 7,
+      officialSite: { url: 'x' },
+      summary: null,
+      _embedded: {
+        cast: [...makeCast(2), { person: { name: 'no id' } }],
+        seasons: [{ id: 1, number: 1, episodeOrder: -3 }, { id: 2 }],
+      },
+    })
+    expect(parsed.status).toBe('')
+    expect(parsed.officialSite).toBeNull()
+    expect(parsed.summary).toBeNull()
+    expect(parsed._embedded.cast).toHaveLength(2)
+    expect(parsed._embedded.seasons).toEqual([{ id: 1, number: 1, episodeOrder: null }])
+  })
+
+  it('uses empty cast and seasons when _embedded is missing', () => {
+    const { _embedded: _, ...rest } = makeShowDetails()
+    expect(ShowDetailsSchema.parse(rest)._embedded).toEqual({ cast: [], seasons: [] })
+  })
+})
+
+describe('EpisodeListSchema', () => {
+  it('turns an empty or invalid airdate into null', () => {
+    const base = { id: 1, name: 'Pilot', season: 1, number: 1, runtime: 60 }
+    const parsed = EpisodeListSchema.parse([
+      { ...base, id: 1, airdate: '' },
+      { ...base, id: 2, airdate: '2008-01' },
+      { ...base, id: 3, airdate: '2008-01-20' },
+    ])
+    expect(parsed.map((e) => e.airdate)).toEqual([null, null, '2008-01-20'])
+  })
+})

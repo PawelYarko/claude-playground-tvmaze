@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { makeEpisode, makeShow } from '../test/fixtures'
-import {
-  formatGenres,
-  formatYears,
-  getYear,
-  groupEpisodesBySeason,
-  pickSimilar,
-  pickTopRated,
-} from './shows'
+import { makeShow } from '../test/fixtures'
+import { formatGenres, formatYears, getYear, pickSimilar, pickTopRated } from './shows'
 
 describe('pickSimilar', () => {
   const current = { id: 1, genres: ['Drama', 'Crime', 'Thriller'] }
@@ -54,22 +47,17 @@ describe('formatYears', () => {
     expect(formatYears({ premiered: '2010-01-01', ended: null, status: 'Ended' })).toBe('2010')
   })
 
+  it('shows an open range for a show that is not finished and has no end date', () => {
+    expect(formatYears({ premiered: '2015-03-01', ended: null, status: 'To Be Determined' })).toBe(
+      '2015–',
+    )
+    expect(formatYears({ premiered: '2015-03-01', ended: null, status: 'In Development' })).toBe(
+      '2015–',
+    )
+  })
+
   it('returns null without a premiere', () => {
     expect(formatYears({ premiered: null, ended: null, status: 'Ended' })).toBeNull()
-  })
-})
-
-describe('groupEpisodesBySeason', () => {
-  it('groups episodes by season in ascending order', () => {
-    const groups = groupEpisodesBySeason([
-      makeEpisode({ id: 3, season: 2 }),
-      makeEpisode({ id: 1, season: 1 }),
-      makeEpisode({ id: 2, season: 1 }),
-    ])
-    expect(groups.map((g) => [g.season, g.episodes.map((e) => e.id)])).toEqual([
-      [1, [1, 2]],
-      [2, [3]],
-    ])
   })
 })
 

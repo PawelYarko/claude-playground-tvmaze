@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeShow } from '../test/fixtures'
-import { renderWithProviders } from '../test/render'
+import { createTestQueryClient, renderWithProviders } from '../test/render'
 import { CatalogPage } from './CatalogPage'
 
 const page = Array.from({ length: 30 }, (_, i) => makeShow({ id: i + 1, rating: { average: i } }))
@@ -54,5 +54,25 @@ describe('CatalogPage', () => {
     expect(await screen.findAllByRole('link')).toHaveLength(20)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps showing cached shows when a background refetch fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({}, 500)))
+    const queryClient = createTestQueryClient()
+    queryClient.setQueryData(['shows', 'page', 0], page)
+    renderWithProviders(<CatalogPage />, { queryClient })
+
+    await waitFor(() =>
+      expect(queryClient.getQueryState(['shows', 'page', 0])?.status).toBe('error'),
+    )
+    expect(screen.getAllByRole('link')).toHaveLength(20)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows an error when the response is not a list of shows', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ message: 'oops' })))
+    renderWithProviders(<CatalogPage />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити серіали')
   })
 })

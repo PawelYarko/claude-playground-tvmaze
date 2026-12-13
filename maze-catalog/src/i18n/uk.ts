@@ -29,8 +29,10 @@ export const uk = {
   show: {
     back: '← Назад',
     loading: 'Завантаження серіалу…',
-    error:
-      "Не вдалося завантажити серіал. Можливо, його не існує або немає з'єднання з інтернетом.",
+    notFound: 'Серіал не знайдено',
+    errorTitle: 'Не вдалося завантажити серіал',
+    errorHint: "Перевірте з'єднання з інтернетом і спробуйте ще раз.",
+    retry: 'Спробувати ще',
     ratingLabel: (rating: number) => `Рейтинг ${rating} з 10`,
     status: {
       Running: 'В ефірі',
@@ -50,11 +52,27 @@ export const uk = {
     special: 'Спецвипуск',
     minutes: (n: number) => `${n} хв`,
     noEpisodes: 'Епізодів поки немає.',
+    episodesLoading: 'Завантаження епізодів…',
+    episodesError: 'Не вдалося завантажити епізоди',
     recommendations: 'Рекомендації',
     recommendationsLoading: 'Завантаження рекомендацій…',
-    recommendationsError: 'Не вдалося завантажити рекомендації.',
+    recommendationsError: 'Не вдалося завантажити рекомендації',
   },
-  formatDate: (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00`)),
+  /**
+   * Дата `YYYY-MM-DD` українською; `null` для будь-якого іншого формату або неіснуючої дати.
+   * Формат перевіряємо явно: `new Date` м'яко розбирає, наприклад, «2008-01» як 1 січня.
+   */
+  formatDate: (iso: string): string | null => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null
+    const date = new Date(`${iso}T00:00:00`)
+    return Number.isNaN(date.getTime()) ? null : dateFormat.format(date)
+  },
+  errors: {
+    blockTitle: 'Не вдалося показати цей блок',
+    pageTitle: 'Щось пішло не так',
+    retry: 'Спробувати ще',
+    toHome: 'На головну',
+  },
   notFound: {
     title: 'Сторінку не знайдено',
     toHome: 'На головну',
