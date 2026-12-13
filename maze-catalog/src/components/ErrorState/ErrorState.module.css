@@ -32,7 +32,7 @@
 }
 
 .button:hover {
-  background: #8cc6f5;
+  background: var(--accent-hover);
 }
 
 .button:active {

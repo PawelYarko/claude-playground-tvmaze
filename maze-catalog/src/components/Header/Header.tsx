@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { uk } from '../../i18n/uk'
+import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 import styles from './Header.module.css'
 
 export function Header() {
@@ -9,6 +10,7 @@ export function Header() {
         <Link to="/" className={styles.logo} aria-label={uk.homeLink}>
           {uk.appName}
         </Link>
+        <ThemeToggle />
       </div>
     </header>
   )

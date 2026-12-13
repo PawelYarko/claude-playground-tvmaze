@@ -3,7 +3,7 @@
   top: 0;
   z-index: 10;
   height: var(--header-height);
-  background: rgb(0 0 0 / 85%);
+  background: var(--header-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -12,6 +12,8 @@
 .inner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   height: 100%;
 }
 

@@ -34,7 +34,7 @@
   width: 60%;
   height: 60%;
   margin-top: 20%;
-  fill: #3a3a3a;
+  fill: var(--placeholder-icon);
 }
 
 .name {

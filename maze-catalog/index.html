@@ -6,6 +6,18 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="Каталог серіалів на основі TVMaze" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Тема до першої відмальовки, щоб не блимала темна перед світлою.
+      // Ключ має збігатися з THEME_STORAGE_KEY у src/theme/theme.ts.
+      try {
+        if (localStorage.getItem('maze-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      } catch {
+        // Сховище недоступне: лишається темна тема.
+      }
+    </script>
     <title>Maze Catalog</title>
   </head>
   <body>

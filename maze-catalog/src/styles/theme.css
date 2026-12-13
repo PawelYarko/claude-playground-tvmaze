@@ -1,4 +1,4 @@
-/* Кольорові токени. Поки є лише темна тема; світла з'явиться разом із перемикачем. */
+/* Кольорові токени для темної (типової) і світлої теми. Тему ставить атрибут data-theme на <html>. */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
@@ -9,12 +9,44 @@
   --border: #262626;
   --text: #ffffff;
   --text-muted: #a3a3a3;
+  --text-soft: #d4d4d4;
   --accent: #71b8f2;
   --accent-2: #3d6a99;
+  --accent-hover: #8cc6f5;
   --highlight: #ba236c;
+
+  --header-bg: rgb(0 0 0 / 85%);
+  --skeleton-shine: #222222;
+  --hero-overlay: rgb(0 0 0 / 30%);
+  --poster-shadow: rgb(0 0 0 / 60%);
+  --placeholder-icon: #3a3a3a;
 
   --radius: 6px;
   --container: 1440px;
   --gutter: clamp(16px, 4vw, 48px);
   --header-height: 64px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --bg-2: #f5f5f5;
+  --surface: #ededed;
+  --border: #dddddd;
+  --text: #0f0f0f;
+  --text-muted: #555555;
+  --text-soft: #2b2b2b;
+  /* #71B8F2 на білому має замалий контраст, тому акцентом стає темніший синій. */
+  --accent: #3d6a99;
+  /* Фон натиснутої кнопки: на ньому темний текст (color: var(--text)). */
+  --accent-2: #71b8f2;
+  --accent-hover: #2f5680;
+  --highlight: #ba236c;
+
+  --header-bg: rgb(255 255 255 / 85%);
+  --skeleton-shine: #f7f7f7;
+  --hero-overlay: rgb(255 255 255 / 30%);
+  --poster-shadow: rgb(0 0 0 / 20%);
+  --placeholder-icon: #bdbdbd;
 }
