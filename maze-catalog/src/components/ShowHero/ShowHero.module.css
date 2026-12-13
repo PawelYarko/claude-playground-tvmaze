@@ -23,15 +23,15 @@
 }
 
 .inner {
-  padding-block: 24px clamp(48px, 7vw, 96px);
+  padding: var(--modal-pad);
+  padding-top: calc(var(--modal-pad) + 24px);
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(200px, 300px) 1fr;
-  gap: clamp(24px, 5vw, 64px);
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: clamp(24px, 4vw, 48px);
   align-items: start;
-  margin-top: 24px;
 }
 
 .poster {
@@ -64,8 +64,13 @@
 }
 
 .title {
-  font-size: clamp(32px, 5vw, 56px);
+  font-size: clamp(28px, 4vw, 40px);
   font-weight: 700;
+}
+
+/* Фокус на назву ставиться програмно (після переходу на рекомендацію), рамка тут не потрібна. */
+.title:focus {
+  outline: none;
 }
 
 .meta {

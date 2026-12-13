@@ -46,6 +46,23 @@ describe('ShowSchema', () => {
     expect(ShowSchema.safeParse({ name: 'Show' }).success).toBe(false)
     expect(ShowSchema.safeParse({ id: 1 }).success).toBe(false)
   })
+
+  it('rejects an empty or blank name and trims the rest', () => {
+    expect(ShowSchema.safeParse({ id: 1, name: '' }).success).toBe(false)
+    expect(ShowSchema.safeParse({ id: 1, name: '   ' }).success).toBe(false)
+    expect(ShowSchema.parse({ id: 1, name: '  Lost ' }).name).toBe('Lost')
+  })
+
+  it('drops empty genres and treats an image with an empty URL as missing', () => {
+    const parsed = ShowSchema.parse({
+      id: 1,
+      name: 'Show',
+      genres: ['Drama', '', ' '],
+      image: { medium: '', original: '' },
+    })
+    expect(parsed.genres).toEqual(['Drama'])
+    expect(parsed.image).toBeNull()
+  })
 })
 
 describe('ShowListSchema', () => {
@@ -82,6 +99,22 @@ describe('ShowDetailsSchema', () => {
     expect(parsed._embedded.seasons).toEqual([{ id: 1, number: 1, episodeOrder: null }])
   })
 
+  it('drops cast members with an empty actor or character name', () => {
+    const [first, second, third] = makeCast(3)
+    const parsed = ShowDetailsSchema.parse({
+      ...makeShowDetails(),
+      _embedded: {
+        cast: [
+          first,
+          { ...second, character: { ...second.character, name: '' } },
+          { ...third, person: { ...third.person, name: ' ' } },
+        ],
+        seasons: [],
+      },
+    })
+    expect(parsed._embedded.cast).toEqual([first])
+  })
+
   it('uses empty cast and seasons when _embedded is missing', () => {
     const { _embedded: _, ...rest } = makeShowDetails()
     expect(ShowDetailsSchema.parse(rest)._embedded).toEqual({ cast: [], seasons: [] })
@@ -97,6 +130,16 @@ describe('EpisodeListSchema', () => {
       { ...base, id: 3, airdate: '2008-01-20' },
     ])
     expect(parsed.map((e) => e.airdate)).toEqual([null, null, '2008-01-20'])
+  })
+
+  it('drops episodes with an empty name', () => {
+    const base = { name: 'Pilot', season: 1, number: 1, airdate: null, runtime: 60 }
+    const parsed = EpisodeListSchema.parse([
+      { ...base, id: 1 },
+      { ...base, id: 2, name: '' },
+      { ...base, id: 3, name: '  ' },
+    ])
+    expect(parsed.map((e) => e.id)).toEqual([1])
   })
 })
 

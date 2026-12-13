@@ -26,7 +26,8 @@ export function EpisodeList({ seasons }: { seasons: Season[] }) {
     })
   }
 
-  if (sorted.length === 0) return <p className={styles.empty}>{uk.show.noEpisodes}</p>
+  // Порожній розділ вікно серіалу ховає разом із заголовком.
+  if (sorted.length === 0) return null
 
   return (
     <div className={styles.seasons}>
@@ -75,27 +76,28 @@ function SeasonEpisodes({ seasonId }: { seasonId: number }) {
 
   return (
     <ol className={styles.episodes}>
-      {episodes.map((episode) => (
-        <li key={episode.id} className={styles.episode}>
-          <span className={styles.number}>
-            {episode.number !== null ? `${episode.number}.` : ''}
-          </span>
-          <span className={styles.name}>
-            {episode.name}
-            {episode.number === null && (
-              <span className={styles.special}> · {uk.show.special}</span>
-            )}
-          </span>
-          <span className={styles.details}>
-            {[
-              episode.airdate ? uk.formatDate(episode.airdate) : null,
-              episode.runtime ? uk.show.minutes(episode.runtime) : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-        </li>
-      ))}
+      {episodes.map((episode) => {
+        const details = [
+          episode.airdate ? uk.formatDate(episode.airdate) : null,
+          episode.runtime ? uk.show.minutes(episode.runtime) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        return (
+          <li key={episode.id} className={styles.episode}>
+            <span className={styles.number}>
+              {episode.number !== null ? `${episode.number}.` : ''}
+            </span>
+            <span className={styles.name}>
+              {episode.name}
+              {episode.number === null && (
+                <span className={styles.special}> · {uk.show.special}</span>
+              )}
+            </span>
+            {details && <span className={styles.details}>{details}</span>}
+          </li>
+        )
+      })}
     </ol>
   )
 }

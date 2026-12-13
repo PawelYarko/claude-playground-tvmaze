@@ -41,4 +41,10 @@ describe('sanitizeSummary', () => {
   it('returns an empty string for null', () => {
     expect(sanitizeSummary(null)).toBe('')
   })
+
+  it('returns an empty string for markup without text', () => {
+    expect(sanitizeSummary('<p></p>')).toBe('')
+    expect(sanitizeSummary('<p> <br> </p>')).toBe('')
+    expect(sanitizeSummary('<p><script>alert(1)</script></p>')).toBe('')
+  })
 })

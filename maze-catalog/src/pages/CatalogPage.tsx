@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react'
-import { NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
+import {
+  NavigationType,
+  Outlet,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from 'react-router-dom'
 import type { Show } from '../api/types'
 import { ErrorState } from '../components/ErrorState/ErrorState'
 import { SearchBar } from '../components/SearchBar/SearchBar'
@@ -21,6 +27,8 @@ export function CatalogPage() {
     <main className={`container ${styles.page}`}>
       <SearchBar value={input} onChange={setInput} />
       {query ? <SearchResults query={query} /> : <TopShows />}
+      {/* Вікно серіалу (`show/:id`) поверх каталогу. */}
+      <Outlet />
     </main>
   )
 }
@@ -58,9 +66,13 @@ function useSearchQuery() {
   const trimmed = input.trim()
   const debounced = useDebouncedValue(trimmed)
 
+  const onCatalog = location.pathname === '/'
+
   useEffect(() => {
     // Пауза ще не минула: у `debounced` старий текст, його не пишемо.
     if (debounced !== trimmed || debounced === urlQuery) return
+    // Відкрите вікно серіалу (`/show/:id`): запис `?q=` замінив би його адресу і закрив вікно.
+    if (!onCatalog) return
     setSearchParams(
       (params) => {
         const updated = new URLSearchParams(params)
@@ -72,7 +84,7 @@ function useSearchQuery() {
       // на нову сторінку, прокрутка лишається на місці.
       { replace: true, preventScrollReset: true, state: SEARCH_FIELD_STATE },
     )
-  }, [debounced, trimmed, urlQuery, setSearchParams])
+  }, [debounced, trimmed, urlQuery, onCatalog, setSearchParams])
 
   // Порожній запит не потребує API: найкращі серіали повертаються одразу, без паузи.
   return { input, setInput, query: trimmed ? debounced : '' }

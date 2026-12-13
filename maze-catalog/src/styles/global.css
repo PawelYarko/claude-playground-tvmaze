@@ -8,6 +8,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Поки відкрите модальне вікно, сторінка під ним не прокручується. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

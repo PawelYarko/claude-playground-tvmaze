@@ -76,9 +76,23 @@ describe('EpisodeList', () => {
     expect(row).not.toHaveTextContent('2008')
   })
 
-  it('says there are no episodes when the show has no seasons', () => {
-    renderWithProviders(<EpisodeList seasons={[]} />)
-    expect(screen.getByText('Епізодів поки немає.')).toBeInTheDocument()
+  it('renders nothing when the show has no seasons', () => {
+    const { container } = renderWithProviders(<EpisodeList seasons={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('drops the date and runtime line when both are missing', async () => {
+    mockFetch([
+      {
+        match: '/seasons/753/episodes',
+        body: [makeEpisode({ airdate: null, runtime: null })],
+      },
+    ])
+    renderWithProviders(<EpisodeList seasons={[SEASONS[0]]} />)
+
+    const row = await screen.findByRole('listitem')
+    expect(row.children).toHaveLength(2)
+    expect(row).toHaveTextContent('1.Pilot')
   })
 
   it('opens the first season by number, even if seasons come unsorted', async () => {

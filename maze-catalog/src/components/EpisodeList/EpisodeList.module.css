@@ -86,10 +86,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.empty {
-  color: var(--text-muted);
-}
-
 @media (max-width: 599px) {
   .episode {
     grid-template-columns: 2em 1fr;

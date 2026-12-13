@@ -9,7 +9,8 @@ export function CastList({ cast }: { cast: CastMember[] }) {
   const [expanded, setExpanded] = useState(false)
   const visible = expanded ? cast : cast.slice(0, CAST_PREVIEW)
 
-  if (cast.length === 0) return <p className={styles.empty}>{uk.show.noCast}</p>
+  // Порожній розділ вікно серіалу ховає разом із заголовком.
+  if (cast.length === 0) return null
 
   return (
     <>

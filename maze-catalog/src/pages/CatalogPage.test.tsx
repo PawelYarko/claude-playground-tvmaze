@@ -121,7 +121,11 @@ describe('CatalogPage', () => {
       expect(await screen.findByRole('heading', { name: 'Результати пошуку' })).toBeInTheDocument()
       expect(await screen.findByText('Знайдено: 2')).toBeInTheDocument()
       const links = within(screen.getByRole('list')).getAllByRole('link')
-      expect(links.map((link) => link.getAttribute('href'))).toEqual(['/show/169', '/show/1000'])
+      // Запит лишається в адресі вікна серіалу, щоб під вікном були ті самі результати.
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/show/169?q=breaking',
+        '/show/1000?q=breaking',
+      ])
       // Пауза 300 мс: запит іде один раз за весь набраний текст, а не за кожну літеру.
       expect(callsTo('/search/shows')).toBe(1)
       expect(callsTo('/search/shows?q=breaking')).toBe(1)

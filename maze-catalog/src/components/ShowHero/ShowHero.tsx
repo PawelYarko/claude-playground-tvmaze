@@ -2,12 +2,18 @@ import type { ShowDetails } from '../../api/types'
 import { uk } from '../../i18n/uk'
 import { safeHttpUrl, sanitizeSummary } from '../../utils/html'
 import { formatYears } from '../../utils/shows'
-import { BackButton } from '../BackButton/BackButton'
 import styles from './ShowHero.module.css'
 
 const HIGH_RATING = 8
 
-export function ShowHero({ show }: { show: ShowDetails }) {
+interface ShowHeroProps {
+  show: ShowDetails
+  /** id заголовка: ним підписане вікно серіалу (`aria-labelledby`). */
+  titleId?: string
+}
+
+/** Верхній блок вікна серіалу: розмитий постер на фоні, постер і основна інформація. */
+export function ShowHero({ show, titleId }: ShowHeroProps) {
   const years = formatYears(show)
   const status = uk.show.status[show.status] ?? show.status
   const rating = show.rating.average
@@ -24,9 +30,7 @@ export function ShowHero({ show }: { show: ShowDetails }) {
         />
       )}
 
-      <div className={`container ${styles.inner}`}>
-        <BackButton />
-
+      <div className={styles.inner}>
         <div className={styles.layout}>
           <div className={styles.poster}>
             {show.image ? (
@@ -37,16 +41,21 @@ export function ShowHero({ show }: { show: ShowDetails }) {
           </div>
 
           <div className={styles.info}>
-            <h1 className={styles.title}>{show.name}</h1>
+            {/* tabIndex: після переходу на рекомендацію фокус переводиться на назву. */}
+            <h1 id={titleId} className={styles.title} tabIndex={-1}>
+              {show.name}
+            </h1>
 
-            <p className={styles.meta}>
-              {years && <span>{years}</span>}
-              {status && (
-                <span className={show.status === 'Running' ? styles.live : undefined}>
-                  {status}
-                </span>
-              )}
-            </p>
+            {(years || status) && (
+              <p className={styles.meta}>
+                {years && <span>{years}</span>}
+                {status && (
+                  <span className={show.status === 'Running' ? styles.live : undefined}>
+                    {status}
+                  </span>
+                )}
+              </p>
+            )}
 
             {rating !== null && (
               <p
@@ -68,10 +77,8 @@ export function ShowHero({ show }: { show: ShowDetails }) {
               </ul>
             )}
 
-            {summary ? (
+            {summary && (
               <div className={styles.summary} dangerouslySetInnerHTML={{ __html: summary }} />
-            ) : (
-              <p className={styles.summary}>{uk.show.noDescription}</p>
             )}
 
             {officialSite && (

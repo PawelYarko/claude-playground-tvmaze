@@ -1,19 +1,34 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Show } from '../../api/types'
+import { FROM_CATALOG_STATE } from '../../hooks/useCloseShow'
 import { uk } from '../../i18n/uk'
 import { formatGenres, getYear } from '../../utils/shows'
 import styles from './ShowCard.module.css'
 
 interface ShowCardProps {
   show: Show
+  /**
+   * Замінити поточний запис історії замість нового (рекомендації у вікні серіалу).
+   * Позначка, звідки відкрили вікно, тоді лишається та сама.
+   */
+  replace?: boolean
 }
 
-export function ShowCard({ show }: ShowCardProps) {
+export function ShowCard({ show, replace = false }: ShowCardProps) {
+  const location = useLocation()
   const year = getYear(show.premiered)
   const genres = formatGenres(show.genres)
 
   return (
-    <Link to={`/show/${show.id}`} className={styles.card}>
+    <Link
+      // `?q=` лишається в адресі, щоб під вікном серіалу були ті самі результати пошуку.
+      to={{ pathname: `/show/${show.id}`, search: location.search }}
+      state={replace ? location.state : FROM_CATALOG_STATE}
+      replace={replace}
+      // Вікно відкривається поверх каталогу: прокрутка сторінки не змінюється.
+      preventScrollReset
+      className={styles.card}
+    >
       <div className={styles.poster}>
         {show.image ? (
           <img

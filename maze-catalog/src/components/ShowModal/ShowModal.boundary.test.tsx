@@ -1,13 +1,13 @@
 import { screen, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mockFetch } from '../test/api'
-import { makeShow, makeShowDetails, SEASON_EPISODES } from '../test/fixtures'
-import { renderWithProviders } from '../test/render'
-import { ShowPage } from './ShowPage'
+import { mockFetch } from '../../test/api'
+import { makeShow, makeShowDetails, SEASON_EPISODES } from '../../test/fixtures'
+import { renderWithProviders } from '../../test/render'
+import { ShowModal } from './ShowModal'
 
-// Акторський блок падає під час рендеру — перевіряємо, що решта сторінки живе.
-vi.mock('../components/CastList/CastList', () => ({
+// Акторський блок падає під час рендеру — перевіряємо, що решта вікна живе.
+vi.mock('../CastList/CastList', () => ({
   CastList: () => {
     throw new Error('cast render failed')
   },
@@ -18,8 +18,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('ShowPage block boundaries', () => {
-  it('replaces only the crashed block; the rest of the page keeps working', async () => {
+describe('ShowModal block boundaries', () => {
+  it('replaces only the crashed block; the rest of the window keeps working', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const details = makeShowDetails()
     mockFetch([
@@ -33,7 +33,7 @@ describe('ShowPage block boundaries', () => {
 
     renderWithProviders(
       <Routes>
-        <Route path="/show/:id" element={<ShowPage />} />
+        <Route path="/show/:id" element={<ShowModal />} />
       </Routes>,
       { route: '/show/169' },
     )

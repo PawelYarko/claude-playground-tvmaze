@@ -14,11 +14,13 @@ export function safeHttpUrl(url: string | null): string | null {
 /**
  * Очищає HTML-опис від TVMaze: лишає тільки p, b, i, em, strong, br без атрибутів.
  * Інші теги розгортаються (текст лишається), script і style видаляються повністю.
+ * Опис без тексту (наприклад, `<p></p>`) стає порожнім рядком.
  */
 export function sanitizeSummary(html: string | null): string {
   if (!html) return ''
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
   cleanChildren(doc.body)
+  if (!doc.body.textContent?.trim()) return ''
   return doc.body.innerHTML.trim()
 }
 
