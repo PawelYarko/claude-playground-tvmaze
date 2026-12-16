@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import {
   NavigationType,
   Outlet,
@@ -11,6 +11,7 @@ import { ErrorState } from '../components/ErrorState/ErrorState'
 import { SearchBar } from '../components/SearchBar/SearchBar'
 import { ShowCard, ShowCardSkeleton } from '../components/ShowCard/ShowCard'
 import { ShowGrid, ShowGridItem } from '../components/ShowGrid/ShowGrid'
+import { isFromCatalog } from '../hooks/useCloseShow'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useSearchShows } from '../hooks/useSearchShows'
 import { TOP_SHOWS_LIMIT, useTopShows } from '../hooks/useTopShows'
@@ -22,15 +23,34 @@ const SEARCH_SKELETON_COUNT = 10
 
 export function CatalogPage() {
   const { input, setInput, query } = useSearchQuery()
+  const searchRef = useRef<HTMLInputElement>(null)
+  useFocusSearchWhenCardIsGone(searchRef)
 
   return (
     <main className={`container ${styles.page}`}>
-      <SearchBar value={input} onChange={setInput} />
+      <SearchBar ref={searchRef} value={input} onChange={setInput} />
       {query ? <SearchResults query={query} /> : <TopShows />}
       {/* Вікно серіалу (`show/:id`) поверх каталогу. */}
       <Outlet />
     </main>
   )
+}
+
+/**
+ * Вікно, відкрите з каталогу, закрилося, а фокус загубився: картки, на яку `<dialog>` повертає
+ * фокус, уже немає (каталог показує новий запит). Тоді фокус іде на поле пошуку. Вікно з прямого
+ * посилання не чіпаємо: картки там і не було, а фокус у полі на телефоні відкрив би клавіатуру.
+ */
+function useFocusSearchWhenCardIsGone(searchRef: RefObject<HTMLInputElement | null>) {
+  const location = useLocation()
+  const previous = useRef(location)
+  useEffect(() => {
+    const was = previous.current
+    previous.current = location
+    const closed = was.pathname !== '/' && location.pathname === '/' && isFromCatalog(was.state)
+    const lost = !document.activeElement || document.activeElement === document.body
+    if (closed && lost) searchRef.current?.focus({ preventScroll: true })
+  }, [location, searchRef])
 }
 
 /** Позначка в `history.state`: цю адресу записало саме поле пошуку. */
@@ -48,7 +68,7 @@ function isOwnWrite(navigationType: NavigationType, state: unknown) {
 /**
  * Текст у полі — локальна чернетка: вона оновлюється одразу, тож курсор і введення не губляться.
  * `?q=` записується після паузи 300 мс з позначкою `SEARCH_FIELD_STATE`. Будь-який інший перехід
- * (логотип, «Назад», посилання) не має позначки, і поле бере текст з адреси.
+ * (логотип, «Назад», посилання), що змінює `q`, не має позначки, і поле бере текст з адреси.
  */
 function useSearchQuery() {
   const location = useLocation()
@@ -57,9 +77,11 @@ function useSearchQuery() {
   const urlQuery = (searchParams.get('q') ?? '').trim()
   const [input, setInput] = useState(urlQuery)
 
-  const [seenKey, setSeenKey] = useState(location.key)
-  if (location.key !== seenKey) {
-    setSeenKey(location.key)
+  // Поле бере текст з адреси, лише коли змінився сам `q`. Перехід, що змінює тільки шлях
+  // (відкриття і закриття вікна серіалу), не переписує чернетку, введену до кінця паузи.
+  const [seenQuery, setSeenQuery] = useState(urlQuery)
+  if (urlQuery !== seenQuery) {
+    setSeenQuery(urlQuery)
     if (!isOwnWrite(navigationType, location.state)) setInput(urlQuery)
   }
 
@@ -86,6 +108,9 @@ function useSearchQuery() {
     )
   }, [debounced, trimmed, urlQuery, onCatalog, setSearchParams])
 
+  // Відкрите вікно серіалу: каталог під ним показує запит з адреси, а не чернетку. Сітка не
+  // перемальовується, і після закриття `<dialog>` повертає фокус на картку, з якої його відкрили.
+  if (!onCatalog) return { input, setInput, query: urlQuery }
   // Порожній запит не потребує API: найкращі серіали повертаються одразу, без паузи.
   return { input, setInput, query: trimmed ? debounced : '' }
 }

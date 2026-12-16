@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 /** Позначка в `history.state`: вікно серіалу відкрили кліком у каталозі, а не за прямим посиланням. */
 export const FROM_CATALOG_STATE = { fromCatalog: true }
 
-function isFromCatalog(state: unknown) {
+export function isFromCatalog(state: unknown) {
   return typeof state === 'object' && state !== null && 'fromCatalog' in state
 }
 

@@ -27,8 +27,14 @@ export function ShowModal() {
   const scrollRef = useRef<HTMLDivElement>(null)
   // Чи почалося натискання на підкладці: виділення тексту, що закінчилося поза вікном, не закриває його.
   const pressedOnBackdrop = useRef(false)
-  // Серіал, з яким вікно відкрилося; інший id означає перехід на рекомендацію.
-  const [firstId] = useState(id)
+  // Чи був у цьому вікні перехід на рекомендацію. Порівнюємо з попереднім id, а не з першим:
+  // шлях A → B → A теж перехід.
+  const [prevId, setPrevId] = useState(id)
+  const [navigated, setNavigated] = useState(false)
+  if (id !== prevId) {
+    setPrevId(id)
+    setNavigated(true)
+  }
 
   // useLayoutEffect: `close()` має спрацювати, поки <dialog> ще в DOM, — тоді браузер
   // повертає фокус на картку, з якої вікно відкрили.
@@ -41,8 +47,8 @@ export function ShowModal() {
 
   // Перехід на рекомендацію: новий серіал читається з початку.
   useEffect(() => {
-    if (id !== firstId && scrollRef.current) scrollRef.current.scrollTop = 0
-  }, [id, firstId])
+    if (navigated && scrollRef.current) scrollRef.current.scrollTop = 0
+  }, [id, navigated])
 
   return (
     <dialog
@@ -79,7 +85,7 @@ export function ShowModal() {
         {/* key: при переході на інший серіал (з рекомендацій) стан вмісту й помилки скидається.
             Збій у вікні показується у вікні: каталог під ним і хрестик лишаються. */}
         <ErrorBoundary key={id} fallback={(reset) => <ShowErrorFallback onRetry={reset} />}>
-          <ShowModalContent id={Number(id)} focusTitle={id !== firstId} />
+          <ShowModalContent id={Number(id)} focusTitle={navigated} />
         </ErrorBoundary>
       </div>
     </dialog>

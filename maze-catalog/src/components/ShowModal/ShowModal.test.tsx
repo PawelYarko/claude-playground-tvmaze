@@ -244,6 +244,47 @@ describe('ShowModal', () => {
     expect(router.state.historyAction).toBe('POP')
   })
 
+  // Загальне code review, пункт 1: шлях A → B → A теж скидає прокрутку і ставить фокус на назву.
+  it('scrolls to the top and focuses the title when a recommendation leads back to the first show', async () => {
+    mockApi({
+      extra: [{ match: '/shows/10?', body: makeShowDetails({ id: 10, name: 'Similar 10' }) }],
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('link', { name: /^Show 169/ }))
+    const first = await findDialog()
+    await userEvent.click(
+      await within(within(first).getByRole('region', { name: 'Рекомендації' })).findByRole('link', {
+        name: /^Similar 10/,
+      }),
+    )
+    const second = await findDialog('Similar 10')
+
+    // У jsdom немає прокрутки: запам'ятовуємо значення, яке ставить вікно.
+    const scroller = second.firstElementChild as HTMLElement
+    let scrollTop = 0
+    Object.defineProperty(scroller, 'scrollTop', {
+      configurable: true,
+      get: () => scrollTop,
+      set: (value: number) => {
+        scrollTop = value
+      },
+    })
+    scroller.scrollTop = 500
+
+    await userEvent.click(
+      await within(within(second).getByRole('region', { name: 'Рекомендації' })).findByRole(
+        'link',
+        { name: /^Show 169/ },
+      ),
+    )
+    const back = await findDialog()
+    await waitFor(() =>
+      expect(within(back).getByRole('heading', { level: 1, name: 'Breaking Bad' })).toHaveFocus(),
+    )
+    expect(scrollTop).toBe(0)
+  })
+
   it('goes to the catalog after a recommendation when opened by a direct link', async () => {
     mockApi({
       extra: [{ match: '/shows/10?', body: makeShowDetails({ id: 10, name: 'Similar 10' }) }],
@@ -308,11 +349,89 @@ describe('ShowModal', () => {
     expect(router.state.location.pathname).toBe('/show/169')
     expect(router.state.location.state).toEqual({ fromCatalog: true })
 
+    const actions: string[] = []
+    router.subscribe((state) => actions.push(state.historyAction))
     await userEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Закрити' }),
     )
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(router.state.historyAction).toBe('POP')
+    // Закриття — крок назад. Потім поле дописує в адресу чернетку, введену до кліку.
+    await waitFor(() => expect(router.state.location.search).toBe('?q=lost'))
+    expect(actions[0]).toBe('POP')
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  // Загальне code review, пункт 2: текст, введений до кінця паузи, не губиться після кліку по картці.
+  it('keeps the text typed right before a card click when the window opens and closes', async () => {
+    mockApi({ extra: [{ match: '/search/shows', body: [{ score: 1, show: pool[0] }] }] })
+    const router = renderApp('/?q=breaking')
+
+    const card = await screen.findByRole('link', { name: /^Show 169/ })
+    await userEvent.type(screen.getByRole('searchbox'), ' b')
+    await userEvent.click(card)
+    await findDialog()
+    expect(screen.getByRole('searchbox')).toHaveValue('breaking b')
+
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Закрити' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('searchbox')).toHaveValue('breaking b')
+    await waitFor(() => expect(router.state.location.search).toBe('?q=breaking+b'))
+  })
+
+  // Каталог під вікном не перемальовується: картка лишається, і `<dialog>` повертає на неї фокус.
+  it('keeps the catalog under the window on the address query until the window closes', async () => {
+    const { callsTo } = mockApi({
+      extra: [{ match: '/search/shows', body: [{ score: 1, show: pool[0] }] }],
+    })
+    renderApp('/?q=breaking')
+
+    const card = await screen.findByRole('link', { name: /^Show 169/ })
+    await userEvent.type(screen.getByRole('searchbox'), ' b')
+    await userEvent.click(card)
+    await findDialog()
+
+    // Пауза пошуку (300 мс) минула, поки вікно відкрите.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(callsTo('q=breaking%20b')).toBe(0)
+    expect(card).toBeInTheDocument()
+
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Закрити' }),
+    )
+    await waitFor(() => expect(callsTo('q=breaking%20b')).toBe(1))
+  })
+
+  // Після закриття картки, з якої відкрили вікно, може вже не бути (каталог показує новий запит).
+  it('moves focus to the search field when the card is gone after closing', async () => {
+    mockApi({
+      extra: [
+        { match: 'q=breaking%20b', body: [] },
+        { match: '/search/shows', body: [{ score: 1, show: pool[0] }] },
+      ],
+    })
+    renderApp('/?q=breaking')
+
+    const card = await screen.findByRole('link', { name: /^Show 169/ })
+    await userEvent.type(screen.getByRole('searchbox'), ' b')
+    await userEvent.click(card)
+    await findDialog()
+
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Закрити' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('searchbox')).toHaveFocus()
+  })
+
+  it('does not focus the search field when a window opened by a direct link closes', async () => {
+    mockApi()
+    renderApp('/show/169')
+
+    await userEvent.click(within(await findDialog()).getByRole('button', { name: 'Закрити' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('searchbox')).not.toHaveFocus()
   })
 
   // Code review, пункт 3: закриття, після якого вікно лишилося, не блокує наступні.
